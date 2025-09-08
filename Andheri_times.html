@@ -1,0 +1,307 @@
+
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>अंधेरी टाइम्स - Advertisement Tool (Final)</title>
+<style>
+  :root{--bg:#f7f9fc;--card:#fff;--muted:#666;}
+  body{font-family: "Noto Sans Devanagari", Arial, sans-serif;background:linear-gradient(180deg,#fff,#eef7ff);margin:0;padding:18px;color:#111;}
+  header{display:flex;flex-direction:column;align-items:center;padding:12px;border-radius:10px;margin-bottom:14px;background:linear-gradient(90deg,#ffdede,#fff8e1);box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+  .topline{width:100%;display:flex;justify-content:space-between;font-weight:800;padding:6px 24px;font-size:16px}
+  .eastwest{font-size:26px;font-weight:900;margin-top:6px}
+  .title{font-size:40px;font-weight:900;margin-top:2px}
+  .container{display:grid;grid-template-columns:360px 1fr;gap:18px}
+  .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+  label{display:block;margin:8px 0;font-weight:700}
+  .menu-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .menu-item{padding:10px;border-radius:8px;border:2px solid #eee;cursor:pointer;background:linear-gradient(180deg,#fff,#f8fbff);font-weight:700}
+  .menu-item.active{border-color:#0b6efd;box-shadow:0 6px 16px rgba(11,110,253,0.08);transform:translateY(-2px);}
+  .suboptions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .sub-btn{padding:8px 10px;border-radius:8px;border:1px solid #ddd;cursor:pointer}
+  .sub-btn.active{background:#0b6efd;color:#fff;border-color:#0b6efd}
+  .preview{min-height:260px;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:flex-start;align-items:center}
+  .ad-box{width:100%;max-width:780px;border-radius:8px;padding:16px;background:linear-gradient(180deg,#ffffff,#fcfcff);box-shadow:0 6px 14px rgba(0,0,0,0.06);text-align:center}
+  textarea{width:100%;resize:vertical;padding:10px;border-radius:8px;border:1px solid #ddd;font-size:15px}
+  .controls{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{cursor:pointer;padding:10px 12px;border-radius:8px;border:0;font-weight:800}
+  .primary{background:#0b6efd;color:white}
+  .muted{background:#f1f5f9;color:#223;border:1px solid #e6eefc}
+  .small{font-size:13px;padding:8px 10px}
+  .price{font-size:20px;font-weight:900;color:#d32f2f}
+  footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+  .qr-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .qr-preview{width:140px;height:140px;border:1px dashed #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff}
+  .notice{font-size:13px;color:#444;margin-top:8px}
+  .data-link{word-break:break-all;color:#0b6efd}
+  .colors{display:flex;gap:8px}
+  .color-swatch{width:34px;height:34px;border-radius:6px;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+  .yellow{background:linear-gradient(180deg,#fff59d,#fffde7)} .red{background:linear-gradient(180deg,#ff8a80,#ffcccb)}
+  .green{background:linear-gradient(180deg,#b9f6ca,#dcedc8)} .blue{background:linear-gradient(180deg,#82b1ff,#b3e5fc)}
+  .header-marquee{background:#fff8e1;padding:8px;border-radius:8px;margin-bottom:12px;font-weight:800;color:#b71c1c;display:flex;justify-content:center;align-items:center}
+  @media(max-width:880px){.container{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topline"><div>जय भारत</div><div>जय महाराष्ट्र</div><div>जय भारत</div></div>
+  <div class="eastwest">ईस्ट वेस्टं</div>
+  <div class="title">अंधेरी टाइम</div>
+  <div class="header-marquee">अधिसूचना: "अभी सब्सक्राइब करें" — اشتركوا في القناة</div>
+</header>
+
+<div class="container">
+  <section class="card">
+    <h3>Rate Menu (1 — 10)</h3>
+    <div class="menu-list" id="menuList">
+      <!-- Menu items will be injected here -->
+    </div>
+
+    <div id="subSection" style="margin-top:12px;display:none">
+      <label>Sub-options for selected (A–I)</label>
+      <div class="suboptions" id="subOptions"></div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label>Choose base size (1,2,3 correspond to Quarter/Half/Full)</label>
+      <div class="row">
+        <label><input type="checkbox" id="size1"> 1 — Quarter (Base ₹6000)</label>
+        <label><input type="checkbox" id="size2"> 2 — Half (Base ₹12000)</label>
+        <label><input type="checkbox" id="size3"> 3 — Full (Base ₹22000)</label>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label>Ad Description (type what you want)</label>
+      <textarea id="desc" rows="4">अपने विज्ञापन के लिए यहाँ विवरण लिखें — उदाहरण: "पूर्ण सत्य सम्मेलन — धर्मेंद्र मिश्रा, 25 सितम्बर" </textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="aiSample" class="muted small">AI से Sample बनाएँ</button>
+        <button id="previewBtn" class="primary small">Preview Update</button>
+        <button id="calcBtn" class="small">Calculate Price</button>
+      </div>
+      <div class="notice">AI sample एक डेमो टेक्स्ट जेनरेट करेगा (इसे आप एडिट कर सकते हैं)।</div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label>Upload QR Codes (Payment)</label>
+      <div class="qr-row">
+        <div>
+          <input type="file" id="qr1input" accept="image/*">
+          <div class="qr-preview" id="qr1prev">QR 1</div>
+        </div>
+        <div>
+          <input type="file" id="qr2input" accept="image/*">
+          <div class="qr-preview" id="qr2prev">QR 2</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <button id="shareBtn" class="primary">Generate Shareable Link</button>
+      <button id="downloadBtn" class="muted">Download HTML</button>
+    </div>
+
+    <div style="margin-top:12px;font-size:14px">Calculated Total: <span class="price" id="totalPrice">₹0</span></div>
+    <div style="margin-top:8px"><small>Link (data URL) — copy to share:</small><div id="dataUrl" class="data-link"></div></div>
+  </section>
+
+  <aside class="card">
+    <h3>Live Preview</h3>
+    <div class="preview" id="previewArea">
+      <div class="ad-box" id="adBox">
+        <div style="font-weight:900;font-size:22px" id="adHeadline">पूर्ण सत्य</div>
+        <div id="adBody" style="margin-top:10px;color:#333">यहाँ आपका विज्ञापन टेक्स्ट दिखाई देगा।</div>
+        <div style="margin-top:12px;font-size:13px;color:#666" id="adFooter">Logo • QR placeholder</div>
+      </div>
+      <div style="width:100%;margin-top:12px">
+        <div style="font-weight:800;margin-bottom:6px">Payment QR</div>
+        <div class="qr-row">
+          <div id="qr1box" class="qr-preview">QR1</div>
+          <div id="qr2box" class="qr-preview">QR2</div>
+        </div>
+      </div>
+    </div>
+    <footer>अंधेरी टाइम्स • विज्ञापन प्रबंधन</footer>
+  </aside>
+</div>
+
+<script>
+// Base rates
+const baseRates = {1:6000,2:12000,3:22000};
+// Menu items 1..10
+const menuItems = [
+  {n:1,title:"Quarter Page"},
+  {n:2,title:"Half Page"},
+  {n:3,title:"Full Page"},
+  {n:4,title:"Front Page (A,B,C) — adds 1,2,3 doubled"},
+  {n:5,title:"Special Insert (D,E,F) — adds 1,2,3 +50%"},
+  {n:6,title:"Supplement (G,H,I) — adds 1,2,3 +25%"},
+  {n:7,title:"Third Page"},
+  {n:8,title:"Ear Panel (Front)"},
+  {n:9,title:"Classified"},
+  {n:10,title:"Custom / Contact"}
+];
+
+// Suboptions mapping for 4->A,B,C ; 5->D,E,F ; 6->G,H,I
+const subMap = {
+  4: ['A','B','C'],
+  5: ['D','E','F'],
+  6: ['G','H','I']
+};
+
+const menuList = document.getElementById('menuList');
+const subSection = document.getElementById('subSection');
+const subOptions = document.getElementById('subOptions');
+let selectedMenu = null;
+let selectedSub = null;
+
+// Render menu
+menuItems.forEach(it=>{
+  const el = document.createElement('div');
+  el.className='menu-item';
+  el.innerText = it.n + '. ' + it.title;
+  el.dataset.n = it.n;
+  el.addEventListener('click', ()=>{
+    document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'));
+    el.classList.add('active');
+    selectedMenu = it.n;
+    renderSubOptions(it.n);
+    calcTotal();
+  });
+  menuList.appendChild(el);
+});
+
+function renderSubOptions(n){
+  subOptions.innerHTML='';
+  selectedSub = null;
+  if(subMap[n]){
+    subSection.style.display='block';
+    subMap[n].forEach(s=>{
+      const b = document.createElement('div');
+      b.className='sub-btn';
+      b.innerText = s;
+      b.addEventListener('click', ()=>{
+        document.querySelectorAll('.sub-btn').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        selectedSub = s;
+        calcTotal();
+      });
+      subOptions.appendChild(b);
+    });
+  } else {
+    subSection.style.display='none';
+    calcTotal();
+  }
+}
+
+// Size checkboxes
+const size1 = document.getElementById('size1');
+const size2 = document.getElementById('size2');
+const size3 = document.getElementById('size3');
+[size1,size2,size3].forEach(ch=>ch.addEventListener('change', calcTotal));
+
+// Preview update
+const adBody = document.getElementById('adBody');
+const adHeadline = document.getElementById('adHeadline');
+const previewBtn = document.getElementById('previewBtn');
+previewBtn.addEventListener('click', ()=>{
+  adHeadline.innerText = 'पूर्ण सत्य';
+  adBody.innerText = document.getElementById('desc').value;
+});
+
+// AI Sample (client-side demo)
+const aiSample = document.getElementById('aiSample');
+aiSample.addEventListener('click', ()=>{
+  const samples = [
+    "धर्मेंद्र मिश्रा के आध्यात्मिक प्रवचन — 25 सितम्बर, शाम 6 बजे। पंजीकरण अनिवार्य।",
+    "पूर्ण सत्य कार्यक्रम: ध्यान, कथा और संघ — 3 दिनों का शिविर। टिकट सीमित।",
+    "विशेष सत्र: आत्म-ज्ञान और जीवन पर व्याख्यान — प्रवेश निशुल्क, सीटें सीमित।"
+  ];
+  const s = samples[Math.floor(Math.random()*samples.length)];
+  document.getElementById('desc').value = s;
+  previewBtn.click();
+});
+
+// QR upload previews
+const qr1input = document.getElementById('qr1input');
+const qr2input = document.getElementById('qr2input');
+const qr1prev = document.getElementById('qr1prev');
+const qr2prev = document.getElementById('qr2prev');
+const qr1box = document.getElementById('qr1box');
+const qr2box = document.getElementById('qr2box');
+
+qr1input.addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  qr1prev.style.backgroundImage = `url(${url})`; qr1prev.style.backgroundSize='cover'; qr1prev.innerText='';
+  qr1box.style.backgroundImage = `url(${url})`; qr1box.style.backgroundSize='cover'; qr1box.innerText='';
+});
+qr2input.addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  qr2prev.style.backgroundImage = `url(${url})`; qr2prev.style.backgroundSize='cover'; qr2prev.innerText='';
+  qr2box.style.backgroundImage = `url(${url})`; qr2box.style.backgroundSize='cover'; qr2box.innerText='';
+});
+
+// Calculation logic
+function calcTotal(){
+  let total = 0;
+  // if user selected base sizes directly include them
+  if(size1.checked) total += baseRates[1];
+  if(size2.checked) total += baseRates[2];
+  if(size3.checked) total += baseRates[3];
+
+  // If menu 4/5/6 selected, auto-include 1,2,3 with multiplier
+  if(selectedMenu==4 && selectedSub){
+    // double rates
+    total += (baseRates[1] + baseRates[2] + baseRates[3]) * 2;
+  } else if(selectedMenu==5 && selectedSub){
+  total += Math.round((baseRates[1] + baseRates[2] + baseRates[3]) * 1.5);
+  } else if(selectedMenu==6 && selectedSub){
+    total += Math.round((baseRates[1] + baseRates[2] + baseRates[3]) * 1.25);
+  } else {
+    // if menu is 1/2/3 and user didn't check base, include that menu's base
+    if(selectedMenu==1) total += baseRates[1];
+    if(selectedMenu==2) total += baseRates[2];
+    if(selectedMenu==3) total += baseRates[3];
+  }
+
+  // Display
+  document.getElementById('totalPrice').innerText = '₹' + total;
+  return total;
+}
+
+document.getElementById('calcBtn').addEventListener('click', ()=>{ calcTotal(); alert('Calculated: ' + document.getElementById('totalPrice').innerText); });
+
+// Generate shareable data URL and download HTML
+const shareBtn = document.getElementById('shareBtn');
+const dataUrlEl = document.getElementById('dataUrl');
+const downloadBtn = document.getElementById('downloadBtn');
+
+shareBtn.addEventListener('click', ()=>{
+  // Update preview content before serializing
+  previewBtn.click();
+  const html = '<!doctype html>\\n' + document.documentElement.outerHTML;
+  const dataUrl = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+  dataUrlEl.innerText = dataUrl;
+  alert('Shareable link तैयार है — नीचे वाले बॉक्स से कॉपी कर लें (long-press or right-click)।');
+});
+
+downloadBtn.addEventListener('click', ()=>{
+  const html = '<!doctype html>\\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'andheri_times_final.html';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+// Initial render
+calcTotal();
+</script>
+</body>
+</html>
